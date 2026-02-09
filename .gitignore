@@ -1,0 +1,23 @@
+# Environnement virtuel
+venv/
+env/
+
+# Fichiers Python compilés
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Cache pytest
+.pytest_cache/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Vidéos de test (trop lourdes pour Git)
+videos/*.mp4
+videos/*.avi
+
+# Résultats
+outputs/
