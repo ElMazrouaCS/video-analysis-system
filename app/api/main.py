@@ -2,105 +2,115 @@ from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import JSONResponse
 import shutil
 from pathlib import Path
-
-# ORCHESTRATOR IMPORT 
 from app.orchestrator.orchestrator import Orchestrator
 
-
-# APPLICATION SETUP 
 app = FastAPI(
     title="Video Analysis System",
-    version="1.0.0",
-    description="Multi-agent video analysis API with motion detection"
+    version="2.0.0",
+    description="""
+    Multi-agent video analysis system.
+
+    ## Features
+    - Motion Detection (Background Subtraction MOG2)
+    - Object Detection (YOLOv8)
+    - Dynamic Routing (skip YOLO when no motion)
+    - Risk Assessment
+    """
 )
 
-# Global orchestrator instance (initialized at startup)
+# Global orchestrator instance.
+# Agents and models are loaded once at startup
+# and reused across requests.
 orchestrator = Orchestrator()
 
+# Supported video formats
+ALLOWED_EXTENSIONS = {".mp4", ".avi", ".mov", ".mkv"}
 
-# API ENDPOINTS
+
 @app.get("/")
 def root():
-    """Basic health check endpoint."""
+    """
+    Basic service metadata endpoint.
+    Useful for quick checks and documentation previews.
+    """
     return {
-        "message": "Video Analysis System API",
-        "status": "running",
-        "version": "1.0.0"
+        "message": "Video Analysis System",
+        "version": "2.0.0",
+        "agents": ["MotionAgent", "ObjectDetectionAgent"],
+        "status": "running"
+    }
+
+
+@app.get("/health")
+def health():
+    """
+    Health check endpoint.
+
+    Intended for monitoring systems,
+    container orchestration, or load balancers.
+    """
+    return {
+        "status": "healthy",
+        "orchestrator": "ready",
+        "agents": ["MotionAgent (MOG2)", "ObjectDetectionAgent (YOLOv8n)"]
     }
 
 
 @app.post("/analyze")
 async def analyze_video(file: UploadFile = File(...)):
     """
-    Upload and analyze a video file.
+    Analyze an uploaded video and return a structured report.
 
-    Pipeline:
-        - File validation
-        - Temporary storage
-        - Video analysis
-        - JSON report generation
+    Steps:
+        - Validate file format
+        - Store file temporarily
+        - Run full analysis pipeline
+        - Return JSON report
     """
-    
-    # File validation
-    allowed_extensions = [".mp4", ".avi", ".mov", ".mkv"]
+
+    # Validate file extension 
     file_ext = Path(file.filename).suffix.lower()
-    
-    if file_ext not in allowed_extensions:
+    if file_ext not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=400,
-            detail=f"Invalid file type. Allowed: {allowed_extensions}"
+            detail=f"Unsupported format: {file_ext}. "
+                   f"Allowed formats: {list(ALLOWED_EXTENSIONS)}"
         )
-    
-    # Temporary storage
-    video_path = Path(f"videos/{file.filename}")
+
+    # Save uploaded file 
+    video_path = Path("videos") / file.filename
     video_path.parent.mkdir(exist_ok=True)
-    
+
     try:
         with video_path.open("wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=f"Failed to save file: {str(e)}"
+            detail=f"File saving failed: {str(e)}"
         )
-    
-    # Video analysis
+
+    # Run analysis pipeline
     try:
         result = orchestrator.analyze_video(
             str(video_path),
             skip_frames=10
         )
     except Exception as e:
-        # Cleanup on failure
+        # Clean up file if analysis fails
         video_path.unlink(missing_ok=True)
         raise HTTPException(
             status_code=500,
             detail=f"Analysis failed: {str(e)}"
         )
-    
-    # API response 
+
     return JSONResponse({
         "status": "success",
         "filename": file.filename,
-        "analysis": result
+        "report": result
     })
 
 
-@app.get("/health")
-def health():
-    """
-    Detailed service health endpoint.
-
-    Useful for monitoring, CI/CD and container orchestration.
-    """
-    return {
-        "status": "healthy",
-        "orchestrator": "ready",
-        "agents": ["MotionAgent"]
-    }
-
-
-# APPLICATION ENTRY POINT
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)
