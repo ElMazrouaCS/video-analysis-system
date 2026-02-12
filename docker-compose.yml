@@ -1,0 +1,27 @@
+version: "3.8"
+
+services:
+  api:
+    build:
+      context: .           # Dossier contenant le Dockerfile
+      dockerfile: Dockerfile
+
+    container_name: video-analysis-api
+
+    ports:
+      - "8000:8000"        # PC:Container
+
+    volumes:
+      - ./videos:/app/videos       # Vidéos uploadées
+      - ./outputs:/app/outputs     # Résultats
+
+    environment:
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+
+    restart: unless-stopped      # Redémarre sauf si arrêt manuel
+
+    deploy:
+      resources:
+        limits:
+          memory: 4G       # Max 4GB de RAM

@@ -1,0 +1,32 @@
+# Environnement virtuel (inutile dans Docker)
+venv/
+env/
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Fichiers de test locaux
+test_*.py
+tests/
+
+# Git
+.git/
+.gitignore
+
+# Docker lui-même
+Dockerfile
+.dockerignore
+
+# Vidéos de test (lourdes, inutiles dans l'image)
+videos/
+outputs/
+
+# Documentation
+README.md
+*.md
+
+# IDE
+.vscode/
+.idea/
