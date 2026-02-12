@@ -2,22 +2,29 @@
 venv/
 env/
 
-# Fichiers Python compilés
+# Cache Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-
-# Cache pytest
 .pytest_cache/
 
 # Fichiers système
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# Vidéos de test (trop lourdes pour Git)
-videos/*.mp4
-videos/*.avi
-
-# Résultats
+# Vidéos et résultats
+videos/
 outputs/
+
+# Modèles ML (téléchargés automatiquement)
+*.pt
+yolov8*.pt
+
+# Fichiers de test à la racine (temporaires)
+/test_*.py
+
+# IDE
+.vscode/
+.idea/
