@@ -166,7 +166,7 @@ Separates concerns into specialized agents (motion detection, object detection, 
 
 ### Dynamic Routing
 
-Surveillance footage typically contains long static periods. By running lightweight motion detection first and conditionally invoking YOLO, we reduce compute by 70-80% without sacrificing detection accuracy.
+Surveillance footage typically contains long static periods. By running lightweight motion detection first and conditionally invoking YOLO, we reduce compute by 50-70% without sacrificing detection accuracy.
 
 ### FastAPI vs Flask
 
