@@ -128,7 +128,7 @@ print(response.json()["report"]["risk_assessment"])
 ## Technical Stack
 
 | Component | Technology | Purpose |
-|-----------|-----------|---------|
+|-----------|-----------|----------|
 | API Framework | FastAPI 0.104 | Async REST API with auto-docs |
 | Computer Vision | OpenCV 4.8 | Motion detection via MOG2 |
 | Object Detection | YOLOv8 (ultralytics) | Person/vehicle detection |
