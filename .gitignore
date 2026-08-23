@@ -1,24 +1,22 @@
-# Environnement virtuel
 venv/
 env/
 
-# Cache Python
+# Cache
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
 .pytest_cache/
 
-# Fichiers système
+# sys files
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# Vidéos et résultats
 videos/
 outputs/
 
-# Modèles ML (téléchargés automatiquement)
+# ML models
 *.pt
 yolov8*.pt
 
